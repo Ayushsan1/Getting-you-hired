@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Chatbot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --cream:#F1F3E0; --sage:#D2DCB6; --mint:#A1BC98; --olive:#778873; }
+        body {
+            background: linear-gradient(135deg, var(--cream) 0%, var(--mint) 100%);
+        }
+        .navbar-custom { background-color: var(--cream); border-radius: 16px; box-shadow: 0 6px 16px rgba(0,0,0,0.06); }
+        .navbar-brand { color: var(--olive); font-weight: 700; }
+        .nav-link { color: var(--olive); }
+        .nav-link.active, .nav-link:hover { color: var(--mint); }
+        .card { border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); border: 1px solid var(--sage); }
+        #result { white-space: pre-wrap; }
+        .btn-primary { background-color: var(--olive); border-color: var(--olive); }
+        .btn-primary:hover { background-color: #667563; border-color: #667563; }
+        .section-title { color: var(--olive); font-weight: 700; border-bottom: 2px solid var(--sage); padding-bottom: .4rem; margin-bottom: 1rem; }
+        .badge-skill { background-color: var(--mint); color: #fff; margin: 0 .25rem .25rem 0; }
+        .block { margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-custom mb-3">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">Getting You Hired</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navGYH" aria-controls="navGYH" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navGYH">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="/">Analyzer</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/companies">Opportunities</a></li>
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="/chatbot">AI Chatbot</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/tech-feed">Tech Feed</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 class="text-center mb-4">AI Chatbot</h1>
+        <p class="text-center mb-4 text-secondary">Upload your resume and paste the JD. We will analyze and recommend improvements using Gemini 1.5 Flash.</p>
+        
+        <div class="card">
+            <div class="card-body">
+                <form id="chatbotForm" onsubmit="submitChatbot(event)">
+                    <div class="mb-3">
+                        <label for="file" class="form-label">Resume PDF</label>
+                        <input type="file" class="form-control" id="file" name="file" accept="application/pdf" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="jd" class="form-label">Job Description (paste text)</label>
+                        <textarea class="form-control" id="jd" name="jd" rows="6" placeholder="Paste the JD here" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Analyze with AI</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5 class="card-title">Result</h5>
+                <div id="result" class="mt-2"></div>
+            </div>
+        </div>
+        
+        <div id="resumeExampleCard" class="card mt-3" style="display:none">
+            <div class="card-body">
+                <h5 class="card-title">Example Resume Layout</h5>
+                <div id="resumeExample" class="mt-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function submitChatbot(e) {
+            e.preventDefault();
+            const result = document.getElementById('result');
+            const exampleCard = document.getElementById('resumeExampleCard');
+            const example = document.getElementById('resumeExample');
+            result.textContent = 'Analyzing...';
+            exampleCard.style.display = 'none';
+            example.innerHTML = '';
+            const form = document.getElementById('chatbotForm');
+            const formData = new FormData(form);
+            try {
+                const res = await fetch('/chatbot/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    result.textContent = 'Error: ' + (data.error || 'Unknown error');
+                    return;
+                }
+                result.textContent = data.result;
+                if (data.resume_example_html) {
+                    example.innerHTML = data.resume_example_html;
+                    exampleCard.style.display = '';
+                }
+            } catch (err) {
+                result.textContent = 'Error: ' + err.message;
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+Project modules and functions
+
+File: /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/app.py
+- index() — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/app.py:28
+- companies() — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/app.py:32
+- chatbot() — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/app.py:36
+- tech_feed() — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/app.py:40
+- chatbot_analyze() — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/app.py:49
+- submit_form() — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/app.py:84
+- upload_pdf() — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/app.py:121
+- linkedin_profile() — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/app.py:194
+- handle_http_exception(e) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/app.py:230
+- handle_exception(e) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/app.py:234
+
+File: /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/ai_service.py
+- class AIService — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/ai_service.py:14
+  - __init__() — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/ai_service.py:15
+  - _tokenize(text) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/ai_service.py:28
+  - compute_similarity(profile_text, jd_text) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/ai_service.py:37
+  - build_resume_example(jd_text) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/ai_service.py:62
+  - _fallback_recommendations(profile_text, jd_text) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/ai_service.py:102
+  - analyze_profile_vs_jd(profile_text, jd_text) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/ai_service.py:157
+
+File: /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/news_scraper.py
+- class NewsScraper — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/news_scraper.py:4
+  - fetch_kdnuggets_top(n=10) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/news_scraper.py:5
+  - fetch_kdnuggets_top_by_topic() — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/news_scraper.py:37
+
+File: /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/pdf_parser.py
+- class PDFParser — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/pdf_parser.py:3
+  - parse_pdf(pdf_path) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/pdf_parser.py:22
+  - _extract_email(text) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/pdf_parser.py:45
+  - _extract_name(text) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/pdf_parser.py:52
+  - _extract_skills(text) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/pdf_parser.py:60
+  - _extract_education(text) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/pdf_parser.py:68
+  - _extract_experience(text) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/pdf_parser.py:73
+  - _extract_projects(text) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/pdf_parser.py:79
+  - _extract_section_any(text, section_key) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/pdf_parser.py:87
+  - _find_project_start_index(text) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/pdf_parser.py:122
+  - _extract_phone(text) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/pdf_parser.py:134
+  - extract_raw_text(pdf_path) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/pdf_parser.py:149
+
+File: /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/profile_analyzer.py
+- class ProfileAnalyzer — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/profile_analyzer.py:1
+  - __init__() — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/profile_analyzer.py:2
+  - analyze_profile(profile_data) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/profile_analyzer.py:83
+  - _analyze_skills(skills, job_profile) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/profile_analyzer.py:112
+  - _analyze_experience(experience, job_profile) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/profile_analyzer.py:133
+  - _analyze_projects(projects, job_profile) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/profile_analyzer.py:179
+  - _analyze_education(education, job_profile) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/profile_analyzer.py:219
+
+File: /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/section_analyzer.py
+- _clean(text) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/section_analyzer.py:4
+- _to_text(x) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/section_analyzer.py:9
+- _tokenize(text) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/section_analyzer.py:33
+- _bow_cosine(a, b) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/section_analyzer.py:41
+- _highlight(text, jd_terms) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/section_analyzer.py:56
+- analyze_sections(profile_data, jd_terms) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/section_analyzer.py:66
+
+File: /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/recommendation_engine.py
+- class RecommendationEngine — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/recommendation_engine.py:1
+  - __init__() — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/recommendation_engine.py:2
+  - get_recommendations(profile_data, profile_rating) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/recommendation_engine.py:161
+  - _get_skill_recommendations(job_profile, current_skills) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/recommendation_engine.py:213
+  - _get_project_recommendations(job_profile) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/recommendation_engine.py:225
+  - _get_experience_recommendations(job_profile) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/recommendation_engine.py:229
+
+File: /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/linkedin_scraper.py
+- class LinkedInScraper — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/linkedin_scraper.py:4
+  - scrape_profile(linkedin_url) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/linkedin_scraper.py:66
+  - _generate_experience_descriptions(level) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/linkedin_scraper.py:143
+
+File: /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/messaging_service.py
+- class MessagingService — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/messaging_service.py:4
+  - send_resume_guidance(phone, job_profile, template_url) — /Users/macbook/Documents/Ayush MIshra Projects/Major project sem5/modules/messaging_service.py:28
+

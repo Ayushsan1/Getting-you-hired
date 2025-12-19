@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Getting You Hired — Resume Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --cream:#F1F3E0; --sage:#D2DCB6; --mint:#A1BC98; --olive:#778873; }
+        body {
+            background: linear-gradient(135deg, var(--cream) 0%, var(--mint) 100%);
+        }
+        .navbar-custom { background-color: var(--cream); border-radius: 16px; box-shadow: 0 6px 16px rgba(0,0,0,0.06); }
+        .navbar-brand { color: var(--olive); font-weight: 700; }
+        .nav-link { color: var(--olive); }
+        .nav-link.active, .nav-link:hover { color: var(--mint); }
+        .card { border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); border: 1px solid var(--sage); }
+        /* New styles */
+        #processingBanner { display:none; margin-bottom: 12px; padding: 12px 16px; border-radius: 12px; background: var(--sage); color: var(--olive); font-weight: 600; box-shadow: 0 4px 12px rgba(43,58,85,0.08); }
+        .progress { height: 18px; border-radius: 10px; background: var(--cream); }
+        #scoreProgress { font-weight: 600; font-size: 12px; background: linear-gradient(90deg, var(--olive) 0%, var(--mint) 100%); }
+        #scoreText { font-size: 1.4rem; font-weight: 700; color: var(--olive); letter-spacing: 0.3px; }
+        .recommendations-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+        .recommendation-item { padding: 12px 14px; border-radius: 12px; background: var(--cream); border: 1px solid var(--sage); box-shadow: 0 4px 12px rgba(0,0,0,0.05); color: var(--olive); }
+        .recommendation-item a { text-decoration: none; color: var(--olive); font-weight: 600; }
+        .recommendation-item a:hover { text-decoration: underline; }
+        /* Input selection tiles */
+        .input-select-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .select-card { padding: 18px; border-radius: 12px; background: #ffffff; border: 1px solid #eef2f7; box-shadow: 0 4px 12px rgba(0,0,0,0.05); cursor: pointer; text-align: center; font-weight: 700; color: #2b3a55; transition: transform 0.1s ease, box-shadow 0.2s ease; }
+        .select-card:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+        /* Hide all forms by default; show only active */
+        .form-section { display: none; }
+        .form-section.active { display: block; }
+        /* Buttons in pastel palette */
+        .btn-primary { background-color: var(--olive); border-color: var(--olive); }
+        .btn-primary:hover { background-color: #667563; border-color: #667563; }
+        .btn-outline-primary { color: var(--olive); border-color: var(--olive); }
+        .btn-outline-primary:hover { background-color: var(--olive); color: #fff; }
+        .hl-match { background: #d1f8d9; color: #1e5631; padding: 0 2px; border-radius: 4px; }
+        .hl-miss { background: #ffd6d6; color: #7a1f1f; padding: 0 2px; border-radius: 4px; }
+        .badge-gap { background: #ffd6d6; color: #7a1f1f; margin: 2px; padding: 6px 10px; border-radius: 999px; display:inline-block; }
+        .badge-match { background: #d1f8d9; color: #1e5631; margin: 2px; padding: 6px 10px; border-radius: 999px; display:inline-block; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-custom mb-3">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">Getting You Hired</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navGYH" aria-controls="navGYH" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navGYH">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="/">Analyzer</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/companies">Opportunities</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/chatbot">AI Chatbot</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/tech-feed">Tech Feed</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="container">
+        <h1 class="text-center mb-4">Resume Analyzer</h1>
+        <p class="text-center mb-4" style="color:#5e6a7b">Smart tools to help you land the job.</p>
+        
+        <!-- Input Method Selection (Tiles) -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Choose Input Method</h5>
+                <div class="input-select-grid">
+                    <div class="select-card" onclick="showSection('form')">
+                        Form Input
+                    </div>
+                    <div class="select-card" onclick="showSection('pdf')">
+                        PDF Upload
+                    </div>
+                    <div class="select-card" onclick="showSection('linkedin')">
+                        LinkedIn Profile
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Input Section REMOVED -->
+        <!-- The manual form input has been removed per new requirements -->
+        
+        <!-- Form Input Section -->
+        <div id="formSection" class="form-section card">
+            <div class="card-body">
+                <h5 class="card-title">Form Input</h5>
+                <form id="resumeForm" onsubmit="submitForm(event)">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="skills" class="form-label">Skills (comma-separated)</label>
+                        <input type="text" class="form-control" id="skills" name="skills" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="experience" class="form-label">Work Experience</label>
+                        <textarea class="form-control" id="experience" name="experience" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="education" class="form-label">Education</label>
+                        <textarea class="form-control" id="education" name="education" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="projects" class="form-label">Projects</label>
+                        <textarea class="form-control" id="projects" name="projects" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="job_profile" class="form-label">Target Job Profile</label>
+                        <select class="form-control" id="job_profile" name="job_profile" required>
+                            <option value="software_developer">Software Developer</option>
+                            <option value="data_scientist">Data Scientist</option>
+                            <option value="devops_engineer">DevOps Engineer</option>
+                            <option value="data_analyst">Data Analyst</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Analyze Profile</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- PDF Upload Section -->
+        <div id="pdfSection" class="form-section card">
+            <div class="card-body">
+                <h5 class="card-title">PDF Upload</h5>
+                <form id="pdfForm" onsubmit="submitPDF(event)">
+                    <div class="mb-3">
+                        <label for="pdf" class="form-label">Upload Resume (PDF)</label>
+                        <input type="file" class="form-control" id="pdf" name="pdf" accept=".pdf" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="pdf_job_profile" class="form-label">Target Job Profile</label>
+                        <select class="form-control" id="pdf_job_profile" name="job_profile" required>
+                            <option value="software_developer">Software Developer</option>
+                            <option value="data_scientist">Data Scientist</option>
+                            <option value="devops_engineer">DevOps Engineer</option>
+                            <option value="data_analyst">Data Analyst</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Analyze PDF</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- LinkedIn Section -->
+        <div id="linkedinSection" class="form-section card">
+            <div class="card-body">
+                <h5 class="card-title">LinkedIn Profile</h5>
+                <form id="linkedinForm" onsubmit="submitLinkedIn(event)">
+                    <div class="mb-3">
+                        <label for="linkedin_url" class="form-label">LinkedIn Profile URL</label>
+                        <input type="url" class="form-control" id="linkedin_url" name="linkedin_url" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="linkedin_job_profile" class="form-label">Target Job Profile</label>
+                        <select class="form-control" id="linkedin_job_profile" name="job_profile" required>
+                            <option value="software_developer">Software Developer</option>
+                            <option value="data_scientist">Data Scientist</option>
+                            <option value="devops_engineer">DevOps Engineer</option>
+                            <option value="data_analyst">Data Analyst</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Analyze LinkedIn Profile</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="card" style="display:none">
+            <div class="card-body">
+                <div id="processingBanner">Processing your resume and JD... please wait</div>
+                <h5 class="card-title">Analysis Results</h5>
+                <div class="mb-4">
+                    <h6>Profile Score</h6>
+                    <div class="progress">
+                        <div id="scoreProgress" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <p id="scoreText" class="mt-2"></p>
+                </div>
+                <div class="mb-4">
+                    <h6>Recommendations</h6>
+                    <div id="recommendations" class="recommendations-grid"></div>
+                </div>
+                <div class="mb-4">
+                    <h6>Section-wise Breakdown</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <div>Skills match (<span id="skillsPoints"></span>)</div>
+                            <div class="progress"><div id="skillsProgress" class="progress-bar" role="progressbar" style="width:0%"></div></div>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <div>Experience relevance (<span id="expPoints"></span>)</div>
+                            <div class="progress"><div id="expProgress" class="progress-bar" role="progressbar" style="width:0%"></div></div>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <div>Projects alignment (<span id="projPoints"></span>)</div>
+                            <div class="progress"><div id="projProgress" class="progress-bar" role="progressbar" style="width:0%"></div></div>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <div>Keywords & ATS score (<span id="kwPoints"></span>)</div>
+                            <div class="progress"><div id="kwProgress" class="progress-bar" role="progressbar" style="width:0%"></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <h6>Highlighted Resume Text</h6>
+                    <div class="mb-2"><strong>Experience</strong></div>
+                    <div id="expHighlight" class="p-2" style="background:#fff;border:1px solid var(--sage);border-radius:8px;"></div>
+                    <div class="mt-3 mb-2"><strong>Projects</strong></div>
+                    <div id="projHighlight" class="p-2" style="background:#fff;border:1px solid var(--sage);border-radius:8px;"></div>
+                    <div class="mt-2 text-muted">Green = matched JD keywords; Red = missing or weak areas</div>
+                </div>
+                <div class="mb-4">
+                    <h6>Keyword Gap Analysis</h6>
+                    <div class="mb-2"><strong>Matched Keywords</strong></div>
+                    <div id="matchedKeywords"></div>
+                    <div class="mt-3 mb-2"><strong>Missing Keywords</strong></div>
+                    <div id="missingKeywords"></div>
+                </div>
+                <div class="mb-4">
+                    <h6>Cosine Similarity Visualizations</h6>
+                    <div>Experience cosine</div>
+                    <div class="progress"><div id="expCosBar" class="progress-bar" role="progressbar" style="width:0%"></div></div>
+                    <div class="mt-2">Projects cosine</div>
+                    <div class="progress"><div id="projCosBar" class="progress-bar" role="progressbar" style="width:0%"></div></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        async function parseJsonResponse(response) {
+            const contentType = response.headers.get('content-type') || '';
+            const isJson = contentType.includes('application/json');
+            if (isJson) {
+                try {
+                    return await response.json();
+                } catch (e) {
+                    const text = await response.text();
+                    throw new Error(`Invalid JSON (status ${response.status}): ${text}`);
+                }
+            } else {
+                const text = await response.text();
+                throw new Error(`Non-JSON response (status ${response.status}): ${text}`);
+            }
+        }
+        function showSection(section) {
+            document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(section + 'Section').classList.add('active');
+            document.getElementById('results').style.display = 'none';
+        }
+
+        function setProcessing(isProcessing){
+            const results = document.getElementById('results');
+            const banner = document.getElementById('processingBanner');
+            results.style.display = 'block';
+            banner.style.display = isProcessing ? 'block' : 'none';
+        }
+
+        function displayResults(data) {
+            const results = document.getElementById('results');
+            const scoreProgress = document.getElementById('scoreProgress');
+            const scoreText = document.getElementById('scoreText');
+            const recommendationsDiv = document.getElementById('recommendations');
+
+            const score = data.rating.overall_score;
+            scoreProgress.style.width = score + '%';
+            scoreProgress.textContent = score + '%';
+            scoreText.textContent = `Overall Profile Score`;
+            scoreText.innerHTML = `Overall Profile Score: <span style="font-size:1.6rem;">${score}%</span>`;
+
+            recommendationsDiv.innerHTML = '';
+            data.recommendations.forEach(recommendation => {
+                const div = document.createElement('div');
+                div.className = 'recommendation-item';
+
+                if (typeof recommendation === 'string' && recommendation.includes('http')) {
+                    const parts = recommendation.split(' — ');
+                    const title = parts[0] || 'Resource';
+                    const url = parts[1] || recommendation.match(/https?:\/\/\S+/)?.[0];
+
+                    if (url) {
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.target = '_blank';
+                        a.rel = 'noopener noreferrer';
+                        a.textContent = title;
+                        div.appendChild(a);
+                    } else {
+                        div.textContent = recommendation;
+                    }
+                } else {
+                    div.textContent = recommendation;
+                }
+
+                recommendationsDiv.appendChild(div);
+            });
+
+            document.getElementById('processingBanner').style.display = 'none';
+            results.style.display = 'block';
+
+            const sa = data.section_analysis;
+            if (sa) {
+                const skillsPct = Math.round((sa.points.skills.obtained / sa.points.skills.total) * 100);
+                const expPct = Math.round((sa.points.experience.obtained / sa.points.experience.total) * 100);
+                const projPct = Math.round((sa.points.projects.obtained / sa.points.projects.total) * 100);
+                const kwPct = Math.round((sa.points.keywords_ats.obtained / sa.points.keywords_ats.total) * 100);
+                document.getElementById('skillsPoints').textContent = `${sa.points.skills.obtained}/${sa.points.skills.total}`;
+                document.getElementById('expPoints').textContent = `${sa.points.experience.obtained}/${sa.points.experience.total}`;
+                document.getElementById('projPoints').textContent = `${sa.points.projects.obtained}/${sa.points.projects.total}`;
+                document.getElementById('kwPoints').textContent = `${sa.points.keywords_ats.obtained}/${sa.points.keywords_ats.total}`;
+                document.getElementById('skillsProgress').style.width = skillsPct + '%';
+                document.getElementById('expProgress').style.width = expPct + '%';
+                document.getElementById('projProgress').style.width = projPct + '%';
+                document.getElementById('kwProgress').style.width = kwPct + '%';
+
+                document.getElementById('expHighlight').innerHTML = sa.highlights.experience_html || '';
+                document.getElementById('projHighlight').innerHTML = sa.highlights.projects_html || '';
+
+                const matchedDiv = document.getElementById('matchedKeywords');
+                matchedDiv.innerHTML = '';
+                (sa.keywords.matched || []).forEach(k => {
+                    const span = document.createElement('span');
+                    span.className = 'badge-match';
+                    span.textContent = k;
+                    matchedDiv.appendChild(span);
+                });
+                const missingDiv = document.getElementById('missingKeywords');
+                missingDiv.innerHTML = '';
+                (sa.keywords.missing || []).forEach(k => {
+                    const span = document.createElement('span');
+                    span.className = 'badge-gap';
+                    span.textContent = k;
+                    missingDiv.appendChild(span);
+                });
+
+                const expCos = sa.similarities.experience_cosine || 0;
+                const projCos = sa.similarities.projects_cosine || 0;
+                document.getElementById('expCosBar').style.width = expCos + '%';
+                document.getElementById('projCosBar').style.width = projCos + '%';
+            }
+        }
+
+        async function submitForm(event) {
+            event.preventDefault();
+            setProcessing(true);
+            const formData = new FormData(event.target);
+            try {
+                const response = await fetch('/submit_form', { method: 'POST', body: formData });
+                const data = await parseJsonResponse(response);
+                if (response.ok && data.success) {
+                    displayResults(data);
+                } else {
+                    throw new Error(data.error || `HTTP ${response.status}`);
+                }
+            } catch (error) {
+                alert('Error submitting form: ' + error.message);
+                setProcessing(false);
+            }
+        }
+
+        async function submitPDF(event) {
+            event.preventDefault();
+            setProcessing(true);
+            const formData = new FormData(event.target);
+            try {
+                const response = await fetch('/upload_pdf', { method: 'POST', body: formData });
+                const data = await parseJsonResponse(response);
+                if (response.ok && data.success) {
+                    displayResults(data);
+                } else {
+                    throw new Error(data.error || `HTTP ${response.status}`);
+                }
+            } catch (error) {
+                alert('Error uploading PDF: ' + error.message);
+                setProcessing(false);
+            }
+        }
+
+        async function submitLinkedIn(event) {
+            event.preventDefault();
+            setProcessing(true);
+            const formData = new FormData(event.target);
+            try {
+                const response = await fetch('/linkedin_profile', { method: 'POST', body: formData });
+                const data = await parseJsonResponse(response);
+                if (response.ok && data.success) {
+                    displayResults(data);
+                } else {
+                    throw new Error(data.error || `HTTP ${response.status}`);
+                }
+            } catch (error) {
+                alert('Error analyzing LinkedIn profile: ' + error.message);
+                setProcessing(false);
+            }
+        }
+        // No default active form; user selects a tile to reveal
+        // Forms are hidden by default via CSS and shown by showSection()
+    </script>
+</body>
+</html>
